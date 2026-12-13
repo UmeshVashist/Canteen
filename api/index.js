@@ -1,6 +1,8 @@
+import express from 'express';
 import { createApp } from '../src/app.js';
 import { initializeDatabase } from '../src/db/init.js';
 
+const rootApp = express();
 const app = createApp();
 let initPromise = null;
 
@@ -14,15 +16,19 @@ async function ensureDbInitialized() {
   await initPromise;
 }
 
-export default async function handler(req, res) {
+rootApp.use(async (req, res, next) => {
   try {
     await ensureDbInitialized();
-    return app(req, res);
+    next();
   } catch (err) {
-    console.error('Vercel handler initialization error:', err);
-    return res.status(500).json({
-      error: 'Server initialization failed',
+    console.error('Vercel DB initialization error:', err);
+    res.status(500).json({
+      error: 'Database initialization failed',
       details: err?.message || String(err),
     });
   }
-}
+});
+
+rootApp.use(app);
+
+export default rootApp;
