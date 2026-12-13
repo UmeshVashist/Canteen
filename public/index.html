@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanteenPOS — Multi-Location Canteen Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">🍽️</div>
+        <div>
+          <h1>CanteenPOS</h1>
+          <p>Multi-Location Canteen &amp; Inventory System</p>
+        </div>
+      </div>
+      <form id="login-form" class="form-stack" autocomplete="off">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" placeholder="Enter username" autocomplete="off" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" autocomplete="off" required />
+        </div>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+      
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-icon-sm">🍽️</span>
+        <span class="brand-title">CanteenPOS</span>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-page="sales">🧾 Add Sale</button>
+        <button class="nav-item" data-page="purchases">📦 Purchase</button>
+        <button class="nav-item" data-page="inventory">📋 Inventory</button>
+        <button class="nav-item" data-page="reports">📑 Reports</button>
+        <button class="nav-item" data-page="notifications">
+          🔔 Notifications <span id="notif-badge" class="badge hidden">0</span>
+        </button>
+        <div id="admin-nav-section" class="nav-section hidden">
+          <div class="nav-section-label">Admin Panel</div>
+          <button class="nav-item" data-page="users">👥 Users Auth</button>
+          <button class="nav-item" data-page="locations">📍 Canteens &amp; Telegram</button>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="db-mode-pill" class="db-pill">DB: Loading...</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Menu">☰</button>
+          <h2 id="page-title">Dashboard</h2>
+          <span id="live-sync-pill" class="live-pill">● Live</span>
+        </div>
+        <div class="topbar-right">
+          <div id="admin-location-filter-wrap" class="hidden">
+            <select id="global-location-filter" class="select-sm" title="Filter by Canteen Location">
+              <option value="">All Canteen Locations</option>
+            </select>
+          </div>
+          <div id="user-location-pill" class="location-pill"></div>
+          <div class="user-pill">
+            <span id="user-name-label">User</span>
+            <span id="user-role-badge" class="role-badge">user</span>
+          </div>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main id="page-content" class="page-content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
