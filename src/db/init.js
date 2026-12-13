@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { db } from './index.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 export async function initializeDatabase({ seed = false } = {}) {
-  const schemaPath = path.join(process.cwd(), 'src', 'db', 'schema.sql');
+  const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   await db.exec(schemaSql);
 

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -42,7 +43,8 @@ export function createApp() {
   app.use('/api/reports', reportsRoutes);
 
   // Serve frontend static files
-  const publicDir = path.join(process.cwd(), 'public');
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const publicDir = path.resolve(__dirname, '..', 'public');
   app.use(express.static(publicDir));
 
   // SPA fallback for non-API routes

@@ -1,18 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 
-const useCloudflareD1 = Boolean(
-  process.env.CLOUDFLARE_ACCOUNT_ID &&
-  process.env.CLOUDFLARE_D1_DATABASE_ID &&
-  process.env.CLOUDFLARE_API_TOKEN
-);
+function isCloudflareD1Configured() {
+  return Boolean(
+    process.env.CLOUDFLARE_ACCOUNT_ID &&
+    process.env.CLOUDFLARE_D1_DATABASE_ID &&
+    process.env.CLOUDFLARE_API_TOKEN
+  );
+}
 
 let localDb = null;
 
-function getLocalDb() {
+async function getLocalDb() {
   if (!localDb) {
-    const dbPath = process.env.LOCAL_DB_PATH || path.join(process.cwd(), 'data', 'canteen.db');
+    const { DatabaseSync } = await import('node:sqlite');
+    const defaultLocalPath = process.env.VERCEL
+      ? path.join('/tmp', 'canteen.db')
+      : path.join(process.cwd(), 'data', 'canteen.db');
+    const dbPath = process.env.LOCAL_DB_PATH || defaultLocalPath;
     if (dbPath !== ':memory:') {
       fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     }
@@ -49,36 +54,36 @@ async function d1Request(sql, params = []) {
 
 export const db = {
   mode() {
-    return useCloudflareD1 ? 'cloudflare-d1' : 'local-sqlite';
+    return isCloudflareD1Configured() ? 'cloudflare-d1' : 'local-sqlite';
   },
 
   async query(sql, params = []) {
-    if (useCloudflareD1) {
+    if (isCloudflareD1Configured()) {
       const res = await d1Request(sql, params);
       return res.results || [];
     }
-    const stmt = getLocalDb().prepare(sql);
+    const stmt = (await getLocalDb()).prepare(sql);
     return stmt.all(...params);
   },
 
   async get(sql, params = []) {
-    if (useCloudflareD1) {
+    if (isCloudflareD1Configured()) {
       const rows = await this.query(sql, params);
       return rows[0] || null;
     }
-    const stmt = getLocalDb().prepare(sql);
+    const stmt = (await getLocalDb()).prepare(sql);
     return stmt.get(...params) || null;
   },
 
   async run(sql, params = []) {
-    if (useCloudflareD1) {
+    if (isCloudflareD1Configured()) {
       const res = await d1Request(sql, params);
       return {
         lastInsertRowid: res.meta?.last_row_id ?? null,
         changes: res.meta?.changes ?? 0,
       };
     }
-    const stmt = getLocalDb().prepare(sql);
+    const stmt = (await getLocalDb()).prepare(sql);
     const info = stmt.run(...params);
     return {
       lastInsertRowid: Number(info.lastInsertRowid),
@@ -87,7 +92,7 @@ export const db = {
   },
 
   async exec(sqlScript) {
-    if (useCloudflareD1) {
+    if (isCloudflareD1Configured()) {
       // Split statements safely by semicolon at line ends
       const statements = sqlScript
         .split(/;\s*(?:\r?\n|$)/)
@@ -98,7 +103,7 @@ export const db = {
       }
       return;
     }
-    getLocalDb().exec(sqlScript);
+    (await getLocalDb()).exec(sqlScript);
   },
 
   resetLocalForTests() {
